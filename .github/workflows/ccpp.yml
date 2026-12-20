@@ -3,23 +3,30 @@ name: Build
 # Triggered when code is pushed to any branch in a repository
 on: push
 
+env:
+  BUILD_TYPE: Release
+
 jobs:
   linux:
     runs-on: ubuntu-latest
 
-    container:
-      image: docker://jgeudens/qt-linux:6.8.3_build_1
     steps:
-      - uses: actions/checkout@v7.0.0
+      - uses: actions/checkout@v7.0.1
 
       - name: Configure safe directory for git
         run: git config --global --add safe.directory ${GITHUB_WORKSPACE}
-      
-      - name: Update Modules and Build
-        run: bash scripts/build_linux.sh
 
-      - name: Deploy
-        run: bash scripts/deploy_linux.sh
+      # Build in a container started from the host (not a job-level `container:`), so the
+      # cache below is saved on the runner itself. A cache saved inside the container gets a
+      # different cache version and cannot be restored by the package job.
+      - name: Build and deploy in Docker container
+        run: |
+          docker run --rm \
+            -e BUILD_TYPE \
+            -v "${{ github.workspace }}:/workspace" \
+            -w /workspace \
+            jgeudens/qt-linux:6.8.3_build_3 \
+            bash -c "git config --global --add safe.directory /workspace && bash scripts/build_linux.sh && bash scripts/deploy_linux.sh"
 
       - uses: actions/upload-artifact@v7.0.0
         with:
@@ -27,40 +34,45 @@ jobs:
           path: ModbusSim*.AppImage
 
       - name: Cache Linux artifact
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@v6.1.0
         with:
           path: ModbusSim*.AppImage
           key: linux-artifact-${{ github.run_id }}
 
   windows:
     runs-on: windows-2022
-    
+
     steps:
-      - uses: actions/checkout@v7.0.0
+      - uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.14'
 
       - name: Install Qt installer
         run: pip3 install aqtinstall==3.3.0
 
-      # Cache go build cache, used to speedup go test
-      - name: Qt Build Cache
+      - name: Cache Qt installation
+        id: cache-qt
         uses: actions/cache@v6.1.0
-        id: cache
         with:
           path: ${{ github.workspace }}\Qt
-          key: ${{ runner.os }}-qt-build-${{ hashFiles('scripts\setup_windows.bat') }}
+          key: qt-${{ hashFiles('scripts/setup_windows.bat') }}-windows
 
       - name: Setup, build and deploy
         shell: cmd
-        run: scripts\full_build_and_deploy_windows.bat '${{ steps.cache.outputs.cache-hit }}' ${{ github.workspace }}\Qt
+        env:
+          QT_CACHE_HIT: ${{ steps.cache-qt.outputs.cache-hit }}
+        run: scripts\full_build_and_deploy_windows.bat ${{ github.workspace }}\Qt
 
       - uses: actions/upload-artifact@v7.0.0
         with:
           name: modbussim-windows
-          path: |
-            ModbusSim.zip
+          path: ModbusSim.zip
 
       - name: Cache Windows artifact
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@v6.1.0
         with:
           path: ModbusSim.zip
           key: windows-artifact-${{ github.run_id }}
@@ -75,7 +87,7 @@ jobs:
       actions: read
 
     steps:
-      - uses: actions/checkout@v7.0.0
+      - uses: actions/checkout@v7.0.1
 
       - name: Wait for caches to propagate
         env:
@@ -98,14 +110,14 @@ jobs:
           wait $P1 && wait $P2
 
       - name: Restore Linux artifact
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@v6.1.0
         with:
           path: ModbusSim*.AppImage
           key: linux-artifact-${{ github.run_id }}
           fail-on-cache-miss: true
 
       - name: Restore Windows artifact
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@v6.1.0
         with:
           path: ModbusSim.zip
           key: windows-artifact-${{ github.run_id }}
