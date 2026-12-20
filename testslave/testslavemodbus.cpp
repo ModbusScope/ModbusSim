@@ -63,7 +63,7 @@ bool TestSlaveModbus::setMap(const QModbusDataUnitMap& map)
     {
         const uint regAddress = static_cast<uint>(holdingReg.startAddress()) + idx;
         _pTestSlaveData->setRegisterState(regAddress, true);
-        _pTestSlaveData->setRegisterValue(regAddress, holdingReg.value(regAddress));
+        _pTestSlaveData->setRegisterValue(regAddress, holdingReg.value(idx));
     }
 
     emit dataWritten(holdingReg.registerType(), holdingReg.startAddress(), static_cast<int>(holdingReg.valueCount()));
@@ -82,7 +82,7 @@ bool TestSlaveModbus::writeData(const QModbusDataUnit& newData)
     {
         const uint regAddress = static_cast<uint>(newData.startAddress()) + idx;
         _pTestSlaveData->setRegisterState(regAddress, true);
-        _pTestSlaveData->setRegisterValue(regAddress, newData.value(regAddress));
+        _pTestSlaveData->setRegisterValue(regAddress, newData.value(idx));
     }
 
     emit dataWritten(newData.registerType(), newData.startAddress(), static_cast<int>(newData.valueCount()));
