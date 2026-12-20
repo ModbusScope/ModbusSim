@@ -1,0 +1,23 @@
+Checks: >
+  readability-braces-around-statements,
+  bugprone-*,
+  clang-analyzer-*,
+  performance-*,
+  cppcoreguidelines-*,
+  -clang-analyzer-cplusplus.NewDelete,
+  -clang-analyzer-cplusplus.NewDeleteLeaks,
+  -bugprone-reserved-identifier,
+  -bugprone-throwing-static-initialization,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -performance-unnecessary-value-param,
+  -performance-enum-size,
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  -cppcoreguidelines-special-member-functions,
+  -cppcoreguidelines-owning-memory,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-explicit-virtual-functions
+
+WarningsAsErrors: "*"
+HeaderFilterRegex: "(src|testslave)/.*"
+ExcludeHeaderFilterRegex: ".*(ui_[a-z]+\\.h).*|.*/build/.*"

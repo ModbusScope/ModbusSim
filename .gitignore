@@ -56,6 +56,7 @@ compile_commands.json
 # docs
 _build
 build/
+release/
 venv
 *docs/doxygen/html
 *docs/doxygen/doxygen.log

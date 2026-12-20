@@ -1,0 +1,35 @@
+name: Code quality analysis
+
+on:
+  pull_request:
+    # Sequence of patterns matched against refs/heads
+    branches:
+      - master
+  push:
+    branches:
+      - master
+
+jobs:
+  clazy:
+    runs-on: ubuntu-latest
+    container: docker://jgeudens/qt-linux:6.8.3_build_3
+    steps:
+    - uses: actions/checkout@v7.0.1
+
+    - name: Configure safe directory for git
+      run: git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+
+    - name: Run clazy
+      run: bash scripts/run_clazy.sh
+
+  clang-tidy:
+    runs-on: ubuntu-latest
+    container: docker://jgeudens/qt-linux:6.8.3_build_3
+    steps:
+    - uses: actions/checkout@v7.0.1
+
+    - name: Configure safe directory for git
+      run: git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+
+    - name: Run clang-tidy
+      run: bash scripts/run_clang_tidy.sh
