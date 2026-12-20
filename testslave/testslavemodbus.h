@@ -32,10 +32,10 @@ private:
 
     TestSlaveData* _pTestSlaveData;
 
-    //! Raw Modbus exception code to reply with; cNoException means normal processing.
-    int _exceptionCode;
-
     static constexpr int cNoException = 0;
+
+    //! Raw Modbus exception code to reply with; cNoException means normal processing.
+    int _exceptionCode{cNoException};
 };
 
 #endif // TESTSLAVEMODBUS_H

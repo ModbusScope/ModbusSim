@@ -2,15 +2,8 @@
 #include <QtMath>
 
 SineGraph::SineGraph(TestSlaveData *pSlaveData, QObject *parent)
-    : QObject{parent}
+    : QObject{parent}, _pSlaveData(pSlaveData)
 {
-    _currentTick = 0;
-    _tickTime = 1;
-    _periodMs = 1000;
-    _pSlaveData = pSlaveData;
-
-    _address = 10;
-
     connect(&_tickTimer, &QTimer::timeout, this, QOverload<>::of(&SineGraph::timerTick));
     _tickTimer.start(_tickTime);
 }
@@ -29,7 +22,8 @@ void SineGraph::timerTick()
             + sin(11 * angle) / 11
             + sin(13 * angle) / 13;
 
-    _pSlaveData->setRegisterValue(_address, value * 1000);
+    // Negative values are stored as 16-bit two's complement
+    _pSlaveData->setRegisterValue(_address, static_cast<quint16>(static_cast<qint16>(value * 1000)));
 
     _tickTimer.start(_tickTime);
 }

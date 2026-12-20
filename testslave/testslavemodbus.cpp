@@ -1,10 +1,8 @@
 #include "testslavemodbus.h"
 #include <QDebug>
 
-TestSlaveModbus::TestSlaveModbus(TestSlaveData* pTestSlaveData, QObject* parent) : QModbusTcpServer(parent)
+TestSlaveModbus::TestSlaveModbus(TestSlaveData* pTestSlaveData, QObject* parent) : QModbusTcpServer(parent), _pTestSlaveData(pTestSlaveData)
 {
-    _pTestSlaveData = pTestSlaveData;
-    _exceptionCode = cNoException;
 }
 
 TestSlaveModbus::~TestSlaveModbus()
@@ -68,7 +66,7 @@ bool TestSlaveModbus::setMap(const QModbusDataUnitMap& map)
         _pTestSlaveData->setRegisterValue(regAddress, holdingReg.value(regAddress));
     }
 
-    emit dataWritten(holdingReg.registerType(), holdingReg.startAddress(), holdingReg.valueCount());
+    emit dataWritten(holdingReg.registerType(), holdingReg.startAddress(), static_cast<int>(holdingReg.valueCount()));
 
     return true;
 }
@@ -87,7 +85,7 @@ bool TestSlaveModbus::writeData(const QModbusDataUnit& newData)
         _pTestSlaveData->setRegisterValue(regAddress, newData.value(regAddress));
     }
 
-    emit dataWritten(newData.registerType(), newData.startAddress(), newData.valueCount());
+    emit dataWritten(newData.registerType(), newData.startAddress(), static_cast<int>(newData.valueCount()));
 
     return true;
 }
@@ -101,8 +99,10 @@ QModbusResponse TestSlaveModbus::processRequest(const QModbusPdu& request)
     }
     else
     {
-        response =
-          QModbusExceptionResponse(request.functionCode(), static_cast<QModbusPdu::ExceptionCode>(_exceptionCode));
+        // Same encoding as QModbusExceptionResponse, built as QModbusResponse to avoid slicing
+        const auto exceptionFunctionCode =
+          static_cast<QModbusPdu::FunctionCode>(request.functionCode() | QModbusPdu::ExceptionByte);
+        response = QModbusResponse(exceptionFunctionCode, static_cast<quint8>(_exceptionCode));
     }
 
     emit requestProcessed();
