@@ -1,15 +1,14 @@
 #include "testslavemodbus.h"
 #include <QDebug>
 
-TestSlaveModbus::TestSlaveModbus(TestSlaveData *pTestSlaveData, QObject *parent) : QModbusTcpServer(parent)
+TestSlaveModbus::TestSlaveModbus(TestSlaveData* pTestSlaveData, QObject* parent) : QModbusTcpServer(parent)
 {
     _pTestSlaveData = pTestSlaveData;
-    _exceptionCode = static_cast<QModbusPdu::ExceptionCode>(0);
+    _exceptionCode = cNoException;
 }
 
 TestSlaveModbus::~TestSlaveModbus()
 {
-
 }
 
 bool TestSlaveModbus::connect(QUrl host, int slaveId)
@@ -23,17 +22,17 @@ bool TestSlaveModbus::connect(QUrl host, int slaveId)
 
 void TestSlaveModbus::setException(QModbusPdu::ExceptionCode exception)
 {
-    _exceptionCode = exception;
+    _exceptionCode = static_cast<int>(exception);
 }
 
-bool TestSlaveModbus::readData(QModbusDataUnit *newData) const
+bool TestSlaveModbus::readData(QModbusDataUnit* newData) const
 {
     if (!verifyValidHoldingRegister(newData))
     {
         return false;
     }
 
-    for(uint idx = 0; idx < static_cast<uint>(newData->valueCount()); idx++)
+    for (uint idx = 0; idx < static_cast<uint>(newData->valueCount()); idx++)
     {
         const uint regAddress = static_cast<uint>(newData->startAddress()) + idx;
 
@@ -48,9 +47,9 @@ bool TestSlaveModbus::readData(QModbusDataUnit *newData) const
     return true;
 }
 
-bool TestSlaveModbus::setMap(const QModbusDataUnitMap &map)
+bool TestSlaveModbus::setMap(const QModbusDataUnitMap& map)
 {
-    if (!map.keys().contains(QModbusDataUnit::HoldingRegisters))
+    if (!map.contains(QModbusDataUnit::HoldingRegisters))
     {
         return false;
     }
@@ -62,7 +61,7 @@ bool TestSlaveModbus::setMap(const QModbusDataUnitMap &map)
         return false;
     }
 
-    for(uint idx = 0; idx < static_cast<uint>(holdingReg.valueCount()); idx++)
+    for (uint idx = 0; idx < static_cast<uint>(holdingReg.valueCount()); idx++)
     {
         const uint regAddress = static_cast<uint>(holdingReg.startAddress()) + idx;
         _pTestSlaveData->setRegisterState(regAddress, true);
@@ -74,14 +73,14 @@ bool TestSlaveModbus::setMap(const QModbusDataUnitMap &map)
     return true;
 }
 
-bool TestSlaveModbus::writeData(const QModbusDataUnit &newData)
+bool TestSlaveModbus::writeData(const QModbusDataUnit& newData)
 {
     if (!verifyValidHoldingRegister(&newData))
     {
         return false;
     }
 
-    for(uint idx = 0; idx < static_cast<uint>(newData.valueCount()); idx++)
+    for (uint idx = 0; idx < static_cast<uint>(newData.valueCount()); idx++)
     {
         const uint regAddress = static_cast<uint>(newData.startAddress()) + idx;
         _pTestSlaveData->setRegisterState(regAddress, true);
@@ -93,16 +92,17 @@ bool TestSlaveModbus::writeData(const QModbusDataUnit &newData)
     return true;
 }
 
-QModbusResponse TestSlaveModbus::processRequest(const QModbusPdu &request)
+QModbusResponse TestSlaveModbus::processRequest(const QModbusPdu& request)
 {
     QModbusResponse response;
-    if (_exceptionCode == 0)
+    if (_exceptionCode == cNoException)
     {
         response = QModbusTcpServer::processRequest(request);
     }
     else
     {
-        response = QModbusExceptionResponse(request.functionCode(), _exceptionCode);
+        response =
+          QModbusExceptionResponse(request.functionCode(), static_cast<QModbusPdu::ExceptionCode>(_exceptionCode));
     }
 
     emit requestProcessed();
@@ -110,13 +110,10 @@ QModbusResponse TestSlaveModbus::processRequest(const QModbusPdu &request)
     return response;
 }
 
-bool TestSlaveModbus::verifyValidHoldingRegister(QModbusDataUnit const * dataUnit) const
+bool TestSlaveModbus::verifyValidHoldingRegister(QModbusDataUnit const* dataUnit) const
 {
-    if (
-        dataUnit->isValid()
-        && dataUnit->registerType() == QModbusDataUnit::HoldingRegisters
-        && ((dataUnit->valueCount() + static_cast<uint>(dataUnit->startAddress())) <= _pTestSlaveData->size())
-        )
+    if (dataUnit->isValid() && dataUnit->registerType() == QModbusDataUnit::HoldingRegisters &&
+        ((dataUnit->valueCount() + static_cast<uint>(dataUnit->startAddress())) <= _pTestSlaveData->size()))
     {
         return true;
     }
