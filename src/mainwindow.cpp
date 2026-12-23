@@ -6,14 +6,14 @@
 #include <QModbusTcpServer>
 #include <QUrl>
 
-MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), _pUi(new Ui::MainWindow)
+MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent),
+      _pUi(new Ui::MainWindow),
+      _pSlaveData(new TestSlaveData()),
+      _pRegisterDataModel(new RegisterDataModel(_pSlaveData))
 {
     _pUi->setupUi(this);
 
-    _pSlaveData = new TestSlaveData();
     _pSlaveModbus = new TestSlaveModbus(_pSlaveData);
-
-    _pRegisterDataModel = new RegisterDataModel(_pSlaveData);
 
     _pIncGraph = new IncGraph(_pSlaveData);
     _pSineGraph = new SineGraph(_pSlaveData);
@@ -35,7 +35,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), _pUi(new Ui::Main
     _exceptionGroup.addButton(_pUi->chkGatewayPathUnavailable, QModbusPdu::GatewayPathUnavailable);
 
     connect(&_exceptionGroup, QOverload<int, bool>::of(&QButtonGroup::idToggled), this,
-            [=, this](int id, bool checked) {
+            [this](int id, bool checked) {
                 if (checked)
                 {
                     _pSlaveModbus->setException(static_cast<QModbusPdu::ExceptionCode>(id));
@@ -43,18 +43,15 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), _pUi(new Ui::Main
             });
 
     /** Handle error recurrence group **/
-    _bErrorOnce = true;
     _errorRecurrenceGroup.addButton(_pUi->optErrorOnce, true);
     _errorRecurrenceGroup.addButton(_pUi->optErrorPersistent, false);
 
     connect(&_errorRecurrenceGroup, QOverload<int>::of(&QButtonGroup::idClicked), this,
-            [=, this](int id) { _bErrorOnce = static_cast<bool>(id); });
+            [this](int id) { _bErrorOnce = static_cast<bool>(id); });
 
     connect(_pSlaveModbus, &TestSlaveModbus::requestProcessed, this, &MainWindow::handleRequestProcessed);
 
     /** Auto increment **/
-    _bAutoInc = false;
-
     connect(_pUi->checkAutoIncrement, &QCheckBox::checkStateChanged, this, [this](Qt::CheckState state) {
         _bAutoInc = state;
         _pIncGraph->setState(_bAutoInc);

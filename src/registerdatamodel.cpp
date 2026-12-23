@@ -1,9 +1,8 @@
 #include "registerdatamodel.h"
 #include <QMessageBox>
 
-RegisterDataModel::RegisterDataModel(TestSlaveData *pTestSlaveData, QObject *parent) : QAbstractTableModel (parent)
+RegisterDataModel::RegisterDataModel(TestSlaveData *pTestSlaveData, QObject *parent) : QAbstractTableModel (parent), _pTestSlaveData(pTestSlaveData)
 {
-    _pTestSlaveData = pTestSlaveData;
 }
 
 QVariant RegisterDataModel::headerData(int section, Qt::Orientation orientation, int role) const
@@ -31,7 +30,7 @@ int RegisterDataModel::rowCount(const QModelIndex & /*parent*/) const
     }
     else
     {
-        return _pTestSlaveData->size() / _cRegistersPerRow;
+        return static_cast<int>(_pTestSlaveData->size() / _cRegistersPerRow);
     }
 }
 

@@ -36,9 +36,9 @@ private slots:
 private:
     Ui::MainWindow* _pUi;
 
-    bool _bAutoInc;
+    bool _bAutoInc{false};
 
-    bool _bErrorOnce;
+    bool _bErrorOnce{true};
 
     IncGraph* _pIncGraph;
     SineGraph* _pSineGraph;

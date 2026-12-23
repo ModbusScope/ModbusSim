@@ -2,12 +2,8 @@
 #include <QtMath>
 
 IncGraph::IncGraph(TestSlaveData *pSlaveData, QObject *parent)
-    : QObject{parent}
+    : QObject{parent}, _pSlaveData(pSlaveData)
 {
-    _pSlaveData = pSlaveData;
-    _bIncEnabled = false;
-    _periodMs = 1000;
-
     connect(&_tickTimer, &QTimer::timeout, this, QOverload<>::of(&IncGraph::timerTick));
     _tickTimer.start(_periodMs);
 }

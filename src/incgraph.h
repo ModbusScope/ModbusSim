@@ -19,12 +19,12 @@ private slots:
 
 private:
 
-    bool _bIncEnabled;
+    bool _bIncEnabled{false};
     QTimer _tickTimer;
-    quint32 _periodMs;
+    int _periodMs{1000};
 
-    uint32_t _start;
-    uint32_t _count;
+    uint32_t _start{0};
+    uint32_t _count{0};
 
     TestSlaveData *_pSlaveData;
 };

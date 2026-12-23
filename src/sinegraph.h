@@ -23,11 +23,11 @@ private slots:
 private:
 
     QTimer _tickTimer;
-    quint32 _tickTime;
-    quint32 _currentTick;
-    quint32 _periodMs;
+    int _tickTime{1};
+    quint32 _currentTick{0};
+    quint32 _periodMs{1000};
 
-    uint32_t _address;
+    uint32_t _address{10};
     TestSlaveData *_pSlaveData;
 
 };

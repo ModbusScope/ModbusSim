@@ -1,10 +1,9 @@
 echo on
 
 echo Argument1: %~1
-echo Argument2: %~2
 
-if "%~1"=="'true'" (set "CACHE_HIT=1") else (set "CACHE_HIT=0")
-if "%~2"=="" (set "QT_INSTALL_DIR=D:\aqt_Qt\Qt") else (set "QT_INSTALL_DIR=%~2")
+if "%QT_CACHE_HIT%"=="true" (set "CACHE_HIT=1") else (set "CACHE_HIT=0")
+if "%~1"=="" (set "QT_INSTALL_DIR=D:\aqt_Qt\Qt") else (set "QT_INSTALL_DIR=%~1")
 echo QT_INSTALL_DIR: %QT_INSTALL_DIR%
 echo CACHE_HIT: %CACHE_HIT%
 

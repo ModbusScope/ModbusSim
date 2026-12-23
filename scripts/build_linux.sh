@@ -4,5 +4,5 @@ set -ex
 mkdir -p release
 cd release
 
-cmake -GNinja .. 
+cmake -GNinja -DCMAKE_BUILD_TYPE="${BUILD_TYPE:-Release}" ..
 ninja

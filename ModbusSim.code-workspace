@@ -1,0 +1,63 @@
+{
+	"folders": [
+		{
+			"path": ".",
+			"name": "ModbusSim"
+		}
+	],
+	"settings": {
+		"editor.formatOnSave": false,
+		"[cpp]": {
+			"editor.formatOnSave": true
+		},
+		"files.associations": {
+			"*.h": "cpp"
+		}
+	},
+	"launch": {
+		"version": "0.2.0",
+		"configurations": [
+			{
+				"name": "Debug Qt Application with cppdbg",
+				"type": "cppdbg",
+				"request": "launch",
+				"program": "${command:cmake.launchTargetPath}",
+				"stopAtEntry": false,
+				"cwd": "${workspaceFolder:ModbusSim}",
+				"visualizerFile": "${command:qt-cpp.natvis}",
+				"showDisplayString": true,
+				"linux": {
+					"MIMode": "gdb",
+					"miDebuggerPath": "/usr/bin/gdb"
+				},
+				"windows": {
+					"environment": [
+						{
+							"name": "PATH",
+							"value": "${env:PATH};${command:qt-cpp.qtDir}"
+						},
+						{
+							"name": "QT_QPA_PLATFORM_PLUGIN_PATH",
+							"value": "${command:qt-cpp.QT_QPA_PLATFORM_PLUGIN_PATH}"
+						},
+						{
+							"name": "QML_IMPORT_PATH",
+							"value": "${command:qt-cpp.QML_IMPORT_PATH}"
+						}
+					],
+					"MIMode": "gdb",
+					"miDebuggerPath": "${command:qt-cpp.minGWgdb}"
+				}
+			}
+		]
+	},
+	"extensions": {
+		"recommendations": [
+			"theqtcompany.qt",
+			"theqtcompany.qt-cpp-pack",
+			"ms-vscode.cpptools",
+			"ms-vscode.cmake-tools",
+			"ms-vscode.cmake"
+		]
+	}
+}

@@ -28,7 +28,7 @@ public:
 public slots:
     void handleDataChange();
 
-protected:
+private:
     TestSlaveData *_pTestSlaveData;
 
     const quint16 _cRegistersPerRow = 10;
